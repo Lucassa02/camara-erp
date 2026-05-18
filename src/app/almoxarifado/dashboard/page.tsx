@@ -39,6 +39,10 @@ import {
   toRequisicaoResumo,
 } from "@/infrastructure/mock-data/requisicoes";
 import { formatDataHora, formatMoeda, formatNumero } from "@/shared/format";
+import { gerarRelatorioConsumoAlmoxarifado } from "@/shared/pdf-generators";
+import { Download } from "lucide-react";
+import { GraficoCategorias } from "./_components/grafico-categorias";
+import { GraficoTopConsumo } from "./_components/grafico-consumo";
 
 export default function AlmoxDashboardPage() {
   const totalSKUs = pecas.length;
@@ -59,12 +63,21 @@ export default function AlmoxDashboardPage() {
         titulo="Almoxarifado"
         descricao="Operação diária de estoque, requisições e máquinas leves."
         acoes={
-          <Button asChild>
-            <Link href="/almoxarifado/requisicoes">
-              <ClipboardList className="h-4 w-4" />
-              Atender requisições
-            </Link>
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              onClick={() => gerarRelatorioConsumoAlmoxarifado()}
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Relatório</span>
+            </Button>
+            <Button asChild>
+              <Link href="/almoxarifado/requisicoes">
+                <ClipboardList className="h-4 w-4" />
+                <span className="hidden sm:inline">Atender requisições</span>
+              </Link>
+            </Button>
+          </>
         }
       />
 
@@ -97,6 +110,30 @@ export default function AlmoxDashboardPage() {
           icone={Wrench}
           acento="ambar"
         />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3 mb-6">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Valor em estoque por categoria</CardTitle>
+            <CardDescription>
+              Distribuição financeira do capital parado em peças.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <GraficoCategorias />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Top peças consumidas</CardTitle>
+            <CardDescription>Maior giro do período.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <GraficoTopConsumo />
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-5 mb-6">

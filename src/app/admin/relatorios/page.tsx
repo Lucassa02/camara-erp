@@ -8,6 +8,8 @@ import {
   FileText,
   PieChart,
   TrendingUp,
+  Users,
+  Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -29,8 +31,26 @@ import {
   PageContainer,
   PageHeader,
 } from "@/interface/layout/page-header";
+import {
+  gerarRelatorioConsumoAlmoxarifado,
+  gerarRelatorioCustosClientes,
+  gerarRelatorioManutencaoPreventiva,
+  gerarRelatorioMargemProjetos,
+  gerarRelatorioOperarios,
+  gerarRelatorioProdutividadeMaquinas,
+} from "@/shared/pdf-generators";
 
-const relatorios = [
+type Relatorio = {
+  id: string;
+  icone: typeof FileBarChart;
+  titulo: string;
+  descricao: string;
+  periodo: string;
+  preview: string;
+  gerar: () => void;
+};
+
+const relatorios: Relatorio[] = [
   {
     id: "margem",
     icone: FileBarChart,
@@ -39,6 +59,7 @@ const relatorios = [
     periodo: "Mensal",
     preview:
       "Apresenta receita estimada, custos consolidados, margem absoluta (R$) e percentual por projeto em andamento. Inclui ranking dos 5 mais e menos rentáveis.",
+    gerar: gerarRelatorioMargemProjetos,
   },
   {
     id: "produtividade",
@@ -48,6 +69,7 @@ const relatorios = [
     periodo: "Mensal",
     preview:
       "Para cada máquina pesada: horas operadas no período, horas paradas, custo médio por hora trabalhada, manutenções no período e disponibilidade efetiva.",
+    gerar: gerarRelatorioProdutividadeMaquinas,
   },
   {
     id: "almoxarifado",
@@ -57,6 +79,7 @@ const relatorios = [
     periodo: "Trimestral",
     preview:
       "Top 20 peças consumidas, valor total movimentado, taxa de ruptura (requisições não atendidas), giro médio por categoria.",
+    gerar: gerarRelatorioConsumoAlmoxarifado,
   },
   {
     id: "clientes",
@@ -66,28 +89,54 @@ const relatorios = [
     periodo: "Anual",
     preview:
       "Volume bruto contratado, custos diretos, margem média e dias médios de pagamento por cliente nos últimos 12 meses.",
+    gerar: gerarRelatorioCustosClientes,
+  },
+  {
+    id: "manutencao",
+    icone: Wrench,
+    titulo: "Manutenção preventiva",
+    descricao: "Previsão da próxima parada técnica por máquina.",
+    periodo: "Quinzenal",
+    preview:
+      "Calendário consolidado: máquinas com horímetro próximo ao intervalo de manutenção. Identifica urgências (>80%) e equipamentos a programar.",
+    gerar: gerarRelatorioManutencaoPreventiva,
+  },
+  {
+    id: "operarios",
+    icone: Users,
+    titulo: "Produtividade dos operários",
+    descricao: "Horas, serviços e situação da CNH por operador.",
+    periodo: "Mensal",
+    preview:
+      "Horas trabalhadas, número de serviços executados, status da CNH (vigente / a vencer / vencida) e ranking de produtividade da equipe.",
+    gerar: gerarRelatorioOperarios,
   },
 ];
 
 export default function RelatoriosPage() {
-  const [visualizando, setVisualizando] = useState<
-    (typeof relatorios)[number] | null
-  >(null);
+  const [visualizando, setVisualizando] = useState<Relatorio | null>(null);
 
-  function baixarPDF(titulo: string) {
-    toast.success(`Gerando PDF: ${titulo}...`, {
-      description: "O download iniciará em instantes.",
-    });
+  function baixar(r: Relatorio) {
+    try {
+      r.gerar();
+      toast.success(`${r.titulo} gerado.`, {
+        description: "O PDF foi baixado para sua pasta de downloads.",
+      });
+    } catch (e) {
+      toast.error("Não foi possível gerar o PDF.", {
+        description: String((e as Error).message ?? e),
+      });
+    }
   }
 
   return (
     <PageContainer>
       <PageHeader
         titulo="Relatórios"
-        descricao="Modelos gerenciais para diretoria e auditoria."
+        descricao="Modelos gerenciais para diretoria e auditoria — clique e baixe."
       />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {relatorios.map((r) => (
           <Card
             key={r.id}
@@ -113,15 +162,11 @@ export default function RelatoriosPage() {
                   onClick={() => setVisualizando(r)}
                 >
                   <Eye className="h-4 w-4" />
-                  Visualizar
+                  Detalhes
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => baixarPDF(r.titulo)}
-                >
+                <Button size="sm" onClick={() => baixar(r)}>
                   <Download className="h-4 w-4" />
-                  PDF
+                  Baixar PDF
                 </Button>
               </div>
             </CardContent>
@@ -150,14 +195,11 @@ export default function RelatoriosPage() {
                   </div>
                   <p>{visualizando.preview}</p>
                 </div>
-                <div className="rounded-md border border-dashed border-border p-6 text-center text-muted-foreground">
-                  <FileBarChart className="h-10 w-10 mx-auto mb-2 opacity-40" />
-                  <div className="text-sm font-medium text-foreground">
-                    Pré-visualização disponível após conexão com backend
-                  </div>
-                  <div className="text-xs mt-1">
-                    O relatório será renderizado aqui com gráficos interativos.
-                  </div>
+                <div className="rounded-md border border-primary/30 bg-primary/[0.04] p-4 text-sm">
+                  <div className="font-medium mb-1">Pronto para baixar</div>
+                  <p className="text-muted-foreground text-xs">
+                    O PDF é gerado em segundos com os dados atuais do sistema, identidade visual da Câmara, KPIs, gráficos e tabelas detalhadas.
+                  </p>
                 </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <Button
@@ -166,7 +208,12 @@ export default function RelatoriosPage() {
                   >
                     Fechar
                   </Button>
-                  <Button onClick={() => baixarPDF(visualizando.titulo)}>
+                  <Button
+                    onClick={() => {
+                      baixar(visualizando);
+                      setVisualizando(null);
+                    }}
+                  >
                     <Download className="h-4 w-4" />
                     Baixar PDF
                   </Button>

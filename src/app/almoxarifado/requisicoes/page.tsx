@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ClipboardList, Eye, Search, X } from "lucide-react";
+import { Check, ClipboardList, Download, Eye, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -39,6 +39,7 @@ import {
   toRequisicaoResumo,
 } from "@/infrastructure/mock-data/requisicoes";
 import { formatDataHora, formatMoeda } from "@/shared/format";
+import { gerarPdfRequisicao } from "@/shared/pdf-generators";
 import type { Requisicao, StatusRequisicao } from "@/domain/requisicao/types";
 import { toast } from "sonner";
 
@@ -132,13 +133,25 @@ export default function RequisicoesPage() {
                   <TableCell>
                     <StatusRequisicaoBadge status={r.status} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="flex gap-0.5">
                     <Button
                       size="sm"
                       variant="ghost"
                       onClick={() => setSelecionada(r)}
+                      title="Ver detalhes"
                     >
                       <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        const base = requisicoes.find((x) => x.id === r.id)!;
+                        gerarPdfRequisicao(base);
+                      }}
+                      title="Baixar PDF"
+                    >
+                      <Download className="h-4 w-4" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -249,6 +262,13 @@ function DetalheRequisicao({
         </div>
 
         <DialogFooter>
+          <Button
+            variant="outline"
+            onClick={() => gerarPdfRequisicao(requisicao)}
+          >
+            <Download className="h-4 w-4" />
+            Baixar PDF
+          </Button>
           {podeAtender ? (
             <>
               <Button

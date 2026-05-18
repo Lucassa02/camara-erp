@@ -3,7 +3,7 @@
 import { useState } from "react";
 import {
   Check,
-  FileText,
+  Download,
   Plus,
   Receipt,
   Upload,
@@ -51,6 +51,7 @@ import {
 import { projetos } from "@/infrastructure/mock-data/projetos";
 import { formatData, formatMoeda } from "@/shared/format";
 import type { TipoNotaFiscal } from "@/domain/nota-fiscal/types";
+import { gerarPdfNotaFiscal } from "@/shared/pdf-generators";
 
 const TIPOS: { value: TipoNotaFiscal; label: string }[] = [
   { value: "COMBUSTIVEL", label: "Combustível" },
@@ -159,11 +160,14 @@ export default function NotasFiscaisPage() {
                     {formatMoeda(n.valor)}
                   </TableCell>
                   <TableCell>
-                    {n.arquivoUrl && (
-                      <Button variant="ghost" size="sm">
-                        <FileText className="h-4 w-4" />
-                      </Button>
-                    )}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => gerarPdfNotaFiscal(n)}
+                      title="Baixar comprovante em PDF"
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

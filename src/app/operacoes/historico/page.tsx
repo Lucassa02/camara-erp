@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Filter, History, Search } from "lucide-react";
+import { Download, Filter, History, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -29,6 +30,7 @@ import {
   toServicoResumo,
 } from "@/infrastructure/mock-data/servicos";
 import { formatDataHora, formatNumero } from "@/shared/format";
+import { gerarPdfServico } from "@/shared/pdf-generators";
 import type { StatusServico } from "@/domain/servico/types";
 
 export default function HistoricoPage() {
@@ -100,10 +102,13 @@ export default function HistoricoPage() {
                 <TableHead className="text-right">Horas</TableHead>
                 <TableHead>Cliente</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead className="w-12">RDO</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {lista.map((s) => (
+              {lista.map((s) => {
+                const base = servicos.find((x) => x.id === s.id)!;
+                return (
                 <TableRow key={s.id}>
                   <TableCell className="text-xs text-muted-foreground">
                     {formatDataHora(s.inicio)}
@@ -133,11 +138,21 @@ export default function HistoricoPage() {
                   <TableCell>
                     <StatusServicoBadge status={s.status} />
                   </TableCell>
+                  <TableCell>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => gerarPdfServico(base)}
+                      title="Baixar RDO em PDF"
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              ))}
+              );})}
               {lista.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-8">
+                  <TableCell colSpan={9} className="text-center text-sm text-muted-foreground py-8">
                     <History className="h-8 w-8 mx-auto mb-2 text-muted-foreground/40" />
                     Nenhum serviço encontrado.
                   </TableCell>

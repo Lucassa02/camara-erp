@@ -48,6 +48,10 @@ import { TimelineAtividade } from "@/interface/components/timeline-atividade";
 import { formatMoeda, formatNumero } from "@/shared/format";
 import { GraficoCustosProjeto } from "./_components/grafico-custos";
 import { GraficoOperacao } from "./_components/grafico-operacao";
+import { GraficoTendenciaFinanceira } from "./_components/grafico-tendencia";
+import { GraficoTiposNF } from "./_components/grafico-tipos-nf";
+import { Download } from "lucide-react";
+import { gerarRelatorioMargemProjetos } from "@/shared/pdf-generators";
 
 export default function AdminDashboardPage() {
   const ativos = projetos.filter((p) => p.status === "EM_ANDAMENTO");
@@ -69,12 +73,21 @@ export default function AdminDashboardPage() {
         titulo="Visão geral"
         descricao="Resumo financeiro e operacional dos projetos em execução."
         acoes={
-          <Button asChild>
-            <Link href="/admin/projetos">
-              <FolderKanban className="h-4 w-4" />
-              Ver projetos
-            </Link>
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              onClick={() => gerarRelatorioMargemProjetos()}
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Relatório</span>
+            </Button>
+            <Button asChild>
+              <Link href="/admin/projetos">
+                <FolderKanban className="h-4 w-4" />
+                <span className="hidden sm:inline">Ver projetos</span>
+              </Link>
+            </Button>
+          </>
         }
       />
 
@@ -162,6 +175,32 @@ export default function AdminDashboardPage() {
                 icone={Users}
               />
             </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3 mb-6">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Tendência financeira</CardTitle>
+            <CardDescription>
+              Receita estimada vs custo realizado nos últimos 5 meses.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <GraficoTendenciaFinanceira />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Despesas por tipo</CardTitle>
+            <CardDescription>
+              Composição das NFs lançadas no mês.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <GraficoTiposNF />
           </CardContent>
         </Card>
       </div>

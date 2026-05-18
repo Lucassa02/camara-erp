@@ -37,7 +37,10 @@ import {
   toServicoResumo,
 } from "@/infrastructure/mock-data/servicos";
 import { formatDataHora, formatHora, formatNumero } from "@/shared/format";
+import { gerarRoteiroDoDia } from "@/shared/pdf-generators";
 import { useSessao } from "@/shared/sessao";
+import { Download } from "lucide-react";
+import { GraficoHorasSemana } from "./_components/grafico-horas-semana";
 
 export default function OperacoesDashboardPage() {
   const { usuario } = useSessao();
@@ -62,6 +65,15 @@ export default function OperacoesDashboardPage() {
       <PageHeader
         titulo={`Bom dia, ${usuario.nome.split(" ")[0]}`}
         descricao="Acompanhe seu serviço em andamento e o histórico do mês."
+        acoes={
+          <Button
+            variant="outline"
+            onClick={() => gerarRoteiroDoDia(operarioId)}
+          >
+            <Download className="h-4 w-4" />
+            <span className="hidden sm:inline">Roteiro do dia</span>
+          </Button>
+        }
       />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4 mb-6">
@@ -95,6 +107,46 @@ export default function OperacoesDashboardPage() {
       </div>
 
       {ativo ? <ServicoAtivoCard servicoId={ativo.id} /> : <SemServicoCard />}
+
+      <div className="grid gap-4 lg:grid-cols-2 mt-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Sua semana</CardTitle>
+            <CardDescription>
+              Horas registradas pelo horímetro nos últimos 7 dias.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <GraficoHorasSemana />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Resumo do mês</CardTitle>
+            <CardDescription>
+              Indicadores que afetam o seu RDO e fechamento.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <ResumoLinha rotulo="Horas trabalhadas" valor={`${formatNumero(horasMes)} h`} />
+            <ResumoLinha
+              rotulo="Custo gerado (mão de obra)"
+              valor={`R$ ${formatNumero(horasMes * 180)}`}
+              hint="à base de R$ 180/h"
+            />
+            <ResumoLinha
+              rotulo="Disponibilidade"
+              valor={ativo ? "Em campo" : "Liberado"}
+            />
+            <ResumoLinha
+              rotulo="Documentos pendentes"
+              valor="0"
+              hint="todos os RDOs assinados"
+            />
+          </CardContent>
+        </Card>
+      </div>
 
       <Card className="mt-6">
         <CardHeader>
@@ -247,6 +299,28 @@ function Info({
         {rotulo}
       </div>
       {children}
+    </div>
+  );
+}
+
+function ResumoLinha({
+  rotulo,
+  valor,
+  hint,
+}: {
+  rotulo: string;
+  valor: string;
+  hint?: string;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-muted/40">
+      <div className="min-w-0">
+        <div className="text-sm font-medium truncate">{rotulo}</div>
+        {hint && (
+          <div className="text-[11px] text-muted-foreground">{hint}</div>
+        )}
+      </div>
+      <div className="text-sm font-semibold tabular-nums">{valor}</div>
     </div>
   );
 }

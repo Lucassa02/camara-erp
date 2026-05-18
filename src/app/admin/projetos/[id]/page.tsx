@@ -9,6 +9,7 @@ import {
   Calendar,
   Clock,
   DollarSign,
+  Download,
   Gauge,
   MapPin,
   Pencil,
@@ -83,6 +84,12 @@ import {
   formatMoeda,
   formatNumero,
 } from "@/shared/format";
+import {
+  gerarPdfNotaFiscal,
+  gerarPdfProjeto,
+  gerarPdfRequisicao,
+  gerarPdfServico,
+} from "@/shared/pdf-generators";
 
 export default function ProjetoDetalhePage({
   params,
@@ -137,13 +144,17 @@ export default function ProjetoDetalhePage({
         descricao={p.descricao}
         acoes={
           <>
+            <Button variant="outline" onClick={() => gerarPdfProjeto(base)}>
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Baixar PDF</span>
+            </Button>
             <Button variant="outline" onClick={() => setEditarOpen(true)}>
               <Pencil className="h-4 w-4" />
-              Editar
+              <span className="hidden sm:inline">Editar</span>
             </Button>
             <Button onClick={() => setCustoOpen(true)}>
               <Plus className="h-4 w-4" />
-              Lançar custo
+              <span className="hidden sm:inline">Lançar custo</span>
             </Button>
           </>
         }
@@ -309,10 +320,13 @@ export default function ProjetoDetalhePage({
                     <TableHead className="text-right">Horímetro</TableHead>
                     <TableHead className="text-right">Horas</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead className="w-12">RDO</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {servicosDoProjeto.map((s) => (
+                  {servicosDoProjeto.map((s) => {
+                    const base = servicos.find((x) => x.id === s.id)!;
+                    return (
                     <TableRow key={s.id}>
                       <TableCell className="font-medium">{s.operarioNome}</TableCell>
                       <TableCell>
@@ -339,11 +353,21 @@ export default function ProjetoDetalhePage({
                       <TableCell>
                         <StatusServicoBadge status={s.status} />
                       </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => gerarPdfServico(base)}
+                          title="Baixar RDO em PDF"
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
                     </TableRow>
-                  ))}
+                  );})}
                   {servicosDoProjeto.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center text-sm text-muted-foreground py-8">
+                      <TableCell colSpan={8} className="text-center text-sm text-muted-foreground py-8">
                         Nenhum serviço registrado.
                       </TableCell>
                     </TableRow>
@@ -365,10 +389,13 @@ export default function ProjetoDetalhePage({
                     <TableHead>Itens</TableHead>
                     <TableHead className="text-right">Valor</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead className="w-12">PDF</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {reqsDoProjeto.map((r) => (
+                  {reqsDoProjeto.map((r) => {
+                    const base = requisicoes.find((x) => x.id === r.id)!;
+                    return (
                     <TableRow key={r.id}>
                       <TableCell className="font-mono text-xs">{r.numero}</TableCell>
                       <TableCell className="font-medium">{r.solicitanteNome}</TableCell>
@@ -381,11 +408,21 @@ export default function ProjetoDetalhePage({
                       <TableCell>
                         <StatusRequisicaoBadge status={r.status} />
                       </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => gerarPdfRequisicao(base)}
+                          title="Baixar requisição em PDF"
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
                     </TableRow>
-                  ))}
+                  );})}
                   {reqsDoProjeto.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
+                      <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
                         Nenhuma requisição.
                       </TableCell>
                     </TableRow>
@@ -407,6 +444,7 @@ export default function ProjetoDetalhePage({
                     <TableHead>Fornecedor</TableHead>
                     <TableHead>Data</TableHead>
                     <TableHead className="text-right">Valor</TableHead>
+                    <TableHead className="w-12">PDF</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -421,11 +459,21 @@ export default function ProjetoDetalhePage({
                       <TableCell className="text-right tabular-nums font-medium">
                         {formatMoeda(n.valor)}
                       </TableCell>
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => gerarPdfNotaFiscal(n)}
+                          title="Baixar NF em PDF"
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                   {nfsDoProjeto.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center text-sm text-muted-foreground py-8">
+                      <TableCell colSpan={6} className="text-center text-sm text-muted-foreground py-8">
                         Nenhuma NF lançada.
                       </TableCell>
                     </TableRow>

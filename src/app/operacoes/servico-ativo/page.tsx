@@ -6,6 +6,7 @@ import {
   Camera,
   Check,
   Clock,
+  Download,
   Gauge,
   MapPin,
   PenLine,
@@ -49,6 +50,7 @@ import {
   toServicoResumo,
 } from "@/infrastructure/mock-data/servicos";
 import { formatHora, formatNumero } from "@/shared/format";
+import { gerarPdfServico, gerarRoteiroDoDia } from "@/shared/pdf-generators";
 import { useSessao } from "@/shared/sessao";
 
 export default function ServicoAtivoPage() {
@@ -114,10 +116,23 @@ export default function ServicoAtivoPage() {
         titulo="Serviço em andamento"
         descricao="Acompanhe e finalize o serviço quando concluir."
         acoes={
-          <Button variant="destructive" onClick={() => setEncerrarOpen(true)}>
-            <Square className="h-4 w-4" />
-            Encerrar serviço
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => gerarPdfServico(ativo)}>
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Baixar RDO</span>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => gerarRoteiroDoDia(operarioId)}
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Roteiro</span>
+            </Button>
+            <Button variant="destructive" onClick={() => setEncerrarOpen(true)}>
+              <Square className="h-4 w-4" />
+              <span className="hidden sm:inline">Encerrar serviço</span>
+            </Button>
+          </>
         }
       />
 
