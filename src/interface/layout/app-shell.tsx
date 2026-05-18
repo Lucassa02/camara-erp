@@ -27,12 +27,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-svh">
+    <div className="flex min-h-svh overflow-x-hidden">
       <Sidebar />
       <MobileSidebar open={menuOpen} onOpenChange={setMenuOpen} />
       <div className="flex flex-1 flex-col min-w-0">
         <Header onAbrirMenu={() => setMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto bg-muted/30">{children}</main>
+        <main className="flex-1 overflow-y-auto overflow-x-hidden bg-muted/30">
+          {children}
+        </main>
       </div>
     </div>
   );
